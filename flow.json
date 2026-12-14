@@ -60,7 +60,7 @@
         "type": "serial request",
         "z": "8adea445127c6606",
         "name": "mku2424Serial",
-        "serial": "f535e36151d6ab58",
+        "serial": "910a4c8c6b646b50",
         "x": 1040,
         "y": 40,
         "wires": [
@@ -252,7 +252,7 @@
         "type": "function",
         "z": "8adea445127c6606",
         "name": "calcFwdPwr",
-        "func": "msg.payload = Number(msg.payload) / 255 * 20\nreturn msg;",
+        "func": "msg.payload = Number(msg.payload) / 255 * 20;\nmsg.topic = 'fwd';\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -263,7 +263,8 @@
         "y": 840,
         "wires": [
             [
-                "d5ac91c88cad8ffa"
+                "d5ac91c88cad8ffa",
+                "15b70fad19539d4b"
             ]
         ]
     },
@@ -320,7 +321,7 @@
         "type": "function",
         "z": "8adea445127c6606",
         "name": "calcRefPwr",
-        "func": "msg.payload = Number(msg.payload) / 255 * 20\nreturn msg;",
+        "func": "msg.payload = Number(msg.payload) / 255 * 20;\nmsg.topic = 'ref';\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -331,7 +332,8 @@
         "y": 960,
         "wires": [
             [
-                "e1f3b0bf6d36740e"
+                "e1f3b0bf6d36740e",
+                "15b70fad19539d4b"
             ]
         ]
     },
@@ -1141,6 +1143,76 @@
         ]
     },
     {
+        "id": "15b70fad19539d4b",
+        "type": "join",
+        "z": "8adea445127c6606",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": true,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1230,
+        "y": 920,
+        "wires": [
+            [
+                "e46e0d52c4bff543"
+            ]
+        ]
+    },
+    {
+        "id": "e46e0d52c4bff543",
+        "type": "function",
+        "z": "8adea445127c6606",
+        "name": "calcSwr",
+        "func": "if (msg.payload.fwd > 0 && msg.payload.ref > 0) {\n    msg.payload = \"1:\"+parseFloat((Math.sqrt(msg.payload.fwd) + Math.sqrt(msg.payload.ref)) / (Math.sqrt(msg.payload.fwd) - Math.sqrt(msg.payload.ref))).toFixed(2);\n} else {\n    msg.payload = \"n/a\";\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1480,
+        "y": 920,
+        "wires": [
+            [
+                "d99260957ce3d190"
+            ]
+        ]
+    },
+    {
+        "id": "d99260957ce3d190",
+        "type": "ui_text",
+        "z": "8adea445127c6606",
+        "group": "a9b2b1825e4875bb",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "SWR: ",
+        "format": "{{msg.payload}}",
+        "layout": "row-left",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1670,
+        "y": 920,
+        "wires": []
+    },
+    {
         "id": "a9b2b1825e4875bb",
         "type": "ui_group",
         "name": "Power / Temperature",
@@ -1152,10 +1224,10 @@
         "className": ""
     },
     {
-        "id": "f535e36151d6ab58",
+        "id": "910a4c8c6b646b50",
         "type": "serial-port",
-        "name": "QuadSerialA",
-        "serialport": "/dev/QuadSerialA",
+        "name": "MKU2424B FT232",
+        "serialport": "/dev/mku2424b",
         "serialbaud": "115200",
         "databits": 8,
         "parity": "none",
@@ -1201,5 +1273,15 @@
         "order": 2,
         "disabled": false,
         "hidden": false
+    },
+    {
+        "id": "f57a6b071b5c87d7",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6",
+            "node-red-node-serialport": "2.0.3",
+            "node-red-contrib-ui-led": "0.4.11"
+        }
     }
 ]
